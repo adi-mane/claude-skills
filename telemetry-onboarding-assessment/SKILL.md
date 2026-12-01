@@ -1,11 +1,23 @@
 ---
 name: telemetry-onboarding-assessment
-description: Assess a logging, monitoring, or SIEM onboarding request against the real cloud estate before answering it — enumerate what exists, diff against what already flows, and only then estimate volume, feasibility, or cost. Use this whenever another team sends a list of log types, log sources, or diagnostic categories to enable, whenever asked to forward logs to Sentinel, Splunk, a Log Analytics workspace, an Event Hub, or any SIEM, whenever asked for EPS, ingestion volume, or logging cost estimates, and whenever an expected option is missing from a portal picker or dropdown. Triggers include "enable these logs", "onboard these sources to the SIEM", "how much will this ingestion cost", "the security team sent a list of log types", "estimate the events per second", and "this resource isn't showing up in the dropdown".
+description: Assess a logging, monitoring or SIEM onboarding request against the real cloud estate before answering it: enumerate what exists, diff against what already flows, then estimate volume, feasibility or cost. Use when a team sends log types or sources to enable, for forwarding to Sentinel, Splunk, Log Analytics or an Event Hub, for EPS, ingestion or cost estimates, and when a resource is missing from a portal picker.
 ---
 
 # Telemetry onboarding assessment
 
 Internal skill. The methodology is client-agnostic; the examples use Azure CLI.
+
+## When to use (full trigger list)
+
+- Another team sends a list of log types, log sources or diagnostic
+  categories to enable ("enable these logs", "the security team sent a list
+  of log types").
+- Asked to forward logs to Sentinel, Splunk, a Log Analytics workspace, an
+  Event Hub or any SIEM ("onboard these sources to the SIEM").
+- Asked for EPS, ingestion volume or logging cost estimates ("how much will
+  this ingestion cost", "estimate the events per second").
+- An expected option is missing from a portal picker or dropdown ("this
+  resource isn't showing up in the dropdown").
 
 ## Why this exists
 

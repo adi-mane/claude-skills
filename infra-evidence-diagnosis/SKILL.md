@@ -1,11 +1,33 @@
 ---
 name: infra-evidence-diagnosis
-description: Diagnose cloud and network infrastructure faults, and answer audit or compliance questions about them, by measuring the effective state rather than a proxy for it. Use this whenever you test name resolution (private endpoints, split-horizon DNS, conditional forwarders, hosts-file overrides), whenever a firewall, NSG, or security-group rule looks "missing" on one host but present on another, whenever a quota or capacity error appears ("quota exceeded", "limit reached", a usage counter that looks full), whenever asked what a live subscription costs or will cost, whenever someone reports that a delivered file, export or report is wrong, whenever you draft a response to a security control or compliance point ("is NTP configured", "is logging enabled", "is encryption on"), whenever a restore, sync or autosave "isn't working", before drafting a change request for a path with two ends (VPN tunnel, peering, firewall pair), whenever an empty result, "not found", error hint or diff verdict is about to be used as evidence, and before any probe or script that changes live state. Also use it before declaring any infrastructure path healthy or broken, since the same checks decide whether the evidence actually shows what you are about to claim. Triggers include "does this resolve privately", "why is this leaking to a public IP", "this host is missing the rule the others have", "we hit the public IP quota", "raise the limit", "respond to the audit point", and "is X enabled on all servers".
+description: Diagnose cloud and network faults, and answer audit or compliance questions, by measuring the effective state rather than a proxy for it (a cache, a config file, a counter, one rule). Use when testing DNS or private-endpoint resolution, when a rule looks "missing" on one host, on a quota or capacity error, when asked what a subscription costs, when a delivered file or report is reported wrong, for a control question ("is logging enabled"), when a restore or sync "isn't working", before a change request for a two-ended path, before using an empty result or a diff as evidence, before any probe that changes live state, and before declaring a path healthy or broken.
 ---
 
 # Infrastructure evidence diagnosis
 
 Internal skill. The methodology is client-agnostic.
+
+## When to use (full trigger list)
+
+- Testing name resolution: private endpoints, split-horizon DNS, conditional
+  forwarders, hosts-file overrides ("does this resolve privately", "why is
+  this leaking to a public IP").
+- A firewall, NSG or security-group rule looks "missing" on one host but
+  present on another ("this host is missing the rule the others have").
+- A quota or capacity error ("quota exceeded", "limit reached", a usage
+  counter that looks full, "we hit the public IP quota", "raise the limit").
+- What a live subscription costs or will cost.
+- Someone reports that a delivered file, export or report is wrong.
+- Drafting a response to a security control or compliance point ("is NTP
+  configured", "is logging enabled", "is encryption on", "respond to the
+  audit point", "is X enabled on all servers").
+- A restore, sync or autosave "isn't working".
+- Before drafting a change request for a path with two ends (VPN tunnel,
+  peering, firewall pair).
+- An empty result, "not found", error hint or diff verdict is about to be
+  used as evidence.
+- Before any probe or script that changes live state, and before declaring
+  any infrastructure path healthy or broken.
 
 ## Why this exists
 
