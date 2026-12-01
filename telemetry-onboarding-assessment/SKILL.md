@@ -67,6 +67,28 @@ A destination sitting in another subscription is normal and is exactly the case
 that produces duplicate pipelines. Absence of local evidence is not evidence of
 absence.
 
+An existing setting is not a working export: resolve its destination ID (the
+storage account or workspace may be deleted) and read the newest record there
+before counting the source as "already flowing".
+
+**Querying a workspace from a TLS-inspected network** (checked 2026-11-26):
+`az monitor log-analytics query` needs an extension, and `api.loganalytics.io`
+fails on the intercepting proxy's certificate. The same query through the ARM
+proxy works:
+
+```bash
+cat > q.kql <<'EOF'
+AzureNetworkAnalytics_CL | summarize n=count(), newest=max(TimeGenerated) by bin(TimeGenerated, 1d)
+EOF
+jq -n --rawfile q q.kql '{query: $q}' > body.json
+az rest --method post --body @body.json \
+  --url "https://management.azure.com<workspace-resource-id>/api/query?api-version=2020-08-01" \
+  --query "Tables[0].Rows"
+```
+
+The reply uses capitalised `Tables/Columns/Rows`, and a column aliased `last`
+or `first` fails with an opaque "Syntax Error"; pick another alias.
+
 ### 3. Confirm the categories exist for each resource type
 
 Category names differ by resource type and drift between API versions. Read

@@ -98,6 +98,17 @@ held three open options, and the previous day's minutes had given the client
 the action to decide. A content-only check reported a match. The decision
 log, not the minutes, is the record.
 
+**Comparing two versions of a register** (decision log, risk register, open
+items): match rows on their text, not their row number or S.No, because rows
+get reordered and IDs duplicated. For every row newly marked Closed, read its
+text for contradictions ("remains open", "POC in progress", "covered under
+#N") before counting it, and re-resolve cross-references after renumbering.
+Recount statuses yourself, and check any count quoted in a brief against the
+source message. Observed: a diff keyed on S.No reported almost every row
+changed; the Closed rows included a running POC and a row whose text said
+"remains open"; and a brief's "20+ decisions closed" was the total, not the
+week's delta.
+
 ### Step 3 — Classify every finding into one of two classes
 
 Keep the classes separate in the output. They have different owners and
@@ -127,6 +138,19 @@ the harder check was done.
 If the evidence could be generated cheaply (a group list, a config export),
 name the command or query that would produce it, so the reader can close the
 gap.
+
+## Reviewing your own draft
+
+When the skill is applied to a technical document you wrote, the evidence of
+record is the sources you read, and memory is not one. List every external
+technical claim (vendor or engine behaviour, limits, defaults), attach the
+page or document read in this session that supports it, and mark the rest
+"unverified" in a closing Verification section. Check database-wide or
+platform-wide side effects separately from per-object ones. Observed: a
+CDC/CT note written partly from memory had one claim with no source, one
+ambiguous line, and missed whole-database restrictions (online index
+operations, an ADR conflict); its counts, recomputed from saved evidence
+files, were all correct.
 
 ## Who consumes the review changes the format
 
@@ -162,3 +186,7 @@ easy to follow while investigating and easy to drop while writing up.
 - Does the format match who will consume it?
 - Did you avoid asserting how the system "probably" works where nothing was
   measured?
+- Register versions: were rows matched by text, and every newly Closed row
+  read for contradictions?
+- Your own draft: does every external technical claim cite a source read
+  this session, with the rest listed as unverified?

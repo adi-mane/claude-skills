@@ -53,8 +53,34 @@ from the repo. Before reading any empty result or comparison verdict:
   every label sorting after the cut look like "account does not exist"; the
   helper's "(N rows, truncated)" line was the last line, and nobody read it.
 
+- Script clients can split a batch on every `;`, even inside a procedure
+  body, and skip a final statement that has no terminator, with exit 0 and
+  no output. Observed: an ALTER PROCEDURE broke at the first `;` of its body
+  and failed, while the trailing SELECT ran on its own and printed 185 rows,
+  which looked like partial success. Before DDL through an unfamiliar
+  client, run a probe that must fail loudly if executed (a RAISERROR in the
+  same wrapping); send multi-statement DDL as one quoted literal
+  (`sp_executesql` or the platform's equivalent) with an explicit
+  terminator; afterwards read the object's modify date and definition
+  instead of trusting the exit code.
+
 Shell and remote-capture failures (shell builtins, hidden stderr, intermittent
 auth over SSH) are covered in `infra-evidence-diagnosis`, section 6.
+
+### Rung 0.5 — "The delivered file is missing rows"
+
+When a reader says a file or report is short, settle what the file is before
+querying anything:
+
+1. Map each file to the data dates it carries, not its name or send date (a
+   file stamped with the send date may hold the previous day).
+2. Where the producer aggregates, compare per-key totals as well as counts:
+   fewer lines with equal totals is aggregation, not loss.
+3. Open the file the way the reader does (their tool, separator, quote
+   handling). A separator change makes Excel show each line in one column,
+   and a stray leading quote breaks quote-aware parsers (Python `csv` read
+   31 of 175 rows; LibreOffice read all). Label a proxy parser's result as
+   a proxy.
 
 ### Rung 1 — Existence and cardinality
 
@@ -147,6 +173,16 @@ FROM child;
 
 Blank strings are not NULL and will pass a naive `COUNT(col)`. Check for both.
 
+**Before handing a code list or "exact values" to another team, profile
+outside the source's collation.** A case-insensitive, trailing-space-blind
+`GROUP BY code, text` merges variants that break the receiver's join.
+Observed: 23 codes carried two different texts on different rows; only an
+exact-string regroup in Python showed them. Count distinct texts per code
+with a binary comparison; never strip or normalise values in the builder
+(flag edge spaces, tabs, double spaces and non-ASCII dashes instead); write
+values as text cells; and hand over the stored key columns, not composite
+labels.
+
 **Existence, cardinality, and usability are three separate properties.** Each
 has to be measured on its own. Passing rung 1 tells you nothing about rung 3.
 
@@ -234,6 +270,9 @@ follow while investigating and easy to drop while writing up.
 
 - Did the query provably run: stderr visible, exit code checked, every capture non-empty, a positive control returning a row?
 - If the lookup ran against a dump or export, did you confirm it is complete (row count vs source, no truncation marker)?
+- For a "file is short" complaint: did you map the file to its data dates, compare totals, and read it the way the reader's tool does?
+- For DDL or a change: did a must-fail probe prove the batch ran, and did you read the object back?
+- For a value list another team will join on: was code-to-text cardinality checked with an exact comparison, values unnormalised?
 - Did you count rows in every table in the chain, or only the suspect one?
 - For an empty ingested table: did you check the load's filter and watermark, a full-load control, and referencing rows before calling it empty at source?
 - Did a catalog or `information_schema` listing stand in for row counts, or for proof that something is absent?

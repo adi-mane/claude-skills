@@ -1,6 +1,6 @@
 ---
 name: infra-evidence-diagnosis
-description: Diagnose cloud and network infrastructure faults, and answer audit or compliance questions about them, by measuring the effective state rather than a proxy for it. Use this whenever you test name resolution (private endpoints, split-horizon DNS, conditional forwarders, hosts-file overrides), whenever a firewall, NSG, or security-group rule looks "missing" on one host but present on another, whenever a quota or capacity error appears ("quota exceeded", "limit reached", a usage counter that looks full), whenever you draft a response to a security control or compliance point ("is NTP configured", "is logging enabled", "is encryption on"), whenever a restore, sync or autosave "isn't working", before drafting a change request for a path with two ends (VPN tunnel, peering, firewall pair), whenever an empty result, "not found", error hint or diff verdict is about to be used as evidence, and before any probe or script that changes live state. Also use it before declaring any infrastructure path healthy or broken, since the same checks decide whether the evidence actually shows what you are about to claim. Triggers include "does this resolve privately", "why is this leaking to a public IP", "this host is missing the rule the others have", "we hit the public IP quota", "raise the limit", "respond to the audit point", and "is X enabled on all servers".
+description: Diagnose cloud and network infrastructure faults, and answer audit or compliance questions about them, by measuring the effective state rather than a proxy for it. Use this whenever you test name resolution (private endpoints, split-horizon DNS, conditional forwarders, hosts-file overrides), whenever a firewall, NSG, or security-group rule looks "missing" on one host but present on another, whenever a quota or capacity error appears ("quota exceeded", "limit reached", a usage counter that looks full), whenever asked what a live subscription costs or will cost, whenever someone reports that a delivered file, export or report is wrong, whenever you draft a response to a security control or compliance point ("is NTP configured", "is logging enabled", "is encryption on"), whenever a restore, sync or autosave "isn't working", before drafting a change request for a path with two ends (VPN tunnel, peering, firewall pair), whenever an empty result, "not found", error hint or diff verdict is about to be used as evidence, and before any probe or script that changes live state. Also use it before declaring any infrastructure path healthy or broken, since the same checks decide whether the evidence actually shows what you are about to claim. Triggers include "does this resolve privately", "why is this leaking to a public IP", "this host is missing the rule the others have", "we hit the public IP quota", "raise the limit", "respond to the audit point", and "is X enabled on all servers".
 ---
 
 # Infrastructure evidence diagnosis
@@ -48,6 +48,23 @@ a host that could never reach the target is not evidence; run it from a host
 inside the network or don't cite it. Worked example: an internal 10.x
 service was reported as "not answering" from a laptop that was on a guest
 link with the corporate client off.
+
+Two more checks on the probe host:
+
+- **Is it the host the affected users run on?** A brief that names "the VM"
+  may name the wrong one. For virtual desktops, list host pools, session
+  hosts and user sessions (`.../hostPools/<hp>/userSessions`) and match the
+  reporting users to a host; for servers, match by the app's logs or
+  sign-in records. Worked example: the named VM sat in a peered VNet and its
+  test passed, while the users had active sessions that day on a second,
+  unpeered desktop pool.
+- **Does an intermediary rewrite the destination?** A secure web gateway
+  re-resolves by hostname and re-signs TLS, so `curl --resolve host:443:<ip>`
+  reaches whatever the gateway picks, not the IP you dialled. Run one control
+  where the answer must differ (WAF IP vs origin IP) and compare headers and
+  certificate issuer. If they match, the proxy is in the path: move to a
+  vantage point outside it, and resolve public DNS over DoH when port 53 is
+  rewritten.
 
 ## 1. Name resolution behind a cache
 
@@ -217,6 +234,16 @@ az cognitiveservices usage list -l <region> \
 
 If you can't read the unit, state the number with "unit unverified".
 
+**Cost questions: read what it already costs before pricing what was
+named.** For "explain the pricing" or "what will this cost" on a live
+subscription, first run an actual-cost query grouped by meter and resource
+from the resource group's creation date, and list what the group holds.
+Write the answer around what is billing, then add list prices (Azure Retail
+Prices API with `currencyCode` for local currency) and the billed-to-list
+ratio. Worked example: a brief asked for Power Platform meter prices; 99% of
+the bill so far was Azure OpenAI tokens on resources built in the same group
+two days earlier, and billed rates ran about 35% below list on every meter.
+
 ## 4. Compliance-control responses
 
 A control is satisfied by effective behaviour, not by the presence of a
@@ -247,6 +274,15 @@ time server" would have been true-sounding and wrong. Report the effective
 source as the compliance position, the dormant configuration as a risk (it
 takes over if provider priority changes), and local-only enforcement as a
 durability finding.
+
+**The configuration an endpoint received is effective state, and often
+readable without privilege.** Before asking for root-only logs or an admin
+portal export, look for the agent's local policy cache (check permissions;
+sniff the format: raw deflate, gzip, base64 inside JSON). Worked example: a
+DLP agent's world-readable policy files decoded into exact policy and rule
+names, actions and exclusions, and contradicted the brief's claim about which
+product caused a block. Check memory for an earlier attribution before
+accepting a brief's "we already know X is the cause".
 
 **Scope the control explicitly.** List the assets it applies to. Mark the rest
 N/A with a one-line justification (PaaS with platform-managed time, appliances
@@ -311,6 +347,22 @@ when any of them comes up; it has the check order and commands.
   flows) before copying the build, and check SOP steps that create
   per-region singletons or shared resources against the provider's limits:
   a second one can displace the first.
+- **A reported defect in a delivered file, export or data set.** Diagnose
+  against the copy the recipient got (mail outbox or attachment store,
+  archive folder, output log), not a rebuild: compare delivered copy,
+  current source and the reporter's figures three ways. Open the
+  requester's own sample and confirm which system and date produced it; a
+  defect in a predecessor system's output is not proof of the same defect
+  in yours.
+- **State nobody asked for** (a feature already enabled, an object already
+  there). Intersect the affected objects with what every tool or POC that
+  touched the source landed or logged before calling it baseline. Report the
+  match as an inference and ask the owner who did it.
+- **Documenting what sits behind an allow-list** (tunnel prefixes, firewall
+  objects). Tag every row with its basis: measured from a consumer's run or
+  error logs, named in a dated change-request mail, inferred, or unknown.
+  Prefer connection logs to secret stores, and carry the tags into the
+  deliverable.
 
 ## 6. Empty results, error hints and failed captures
 
@@ -363,7 +415,15 @@ Before any "nothing found", "not found", "differs" or "exists" conclusion:
    same answer, the answer carries no information. Worked example:
    `gh api orgs/<org>` answered "needs admin:org scope", which was read as
    "the org exists in this enterprise". A made-up org name got the same
-   reply.
+   reply. The same holds for status codes as proof that a URL exists: a
+   single-page web portal returns 200 (signed in) or 401 (anonymous) for any
+   path, real or made up; prove existence through its catalog or API.
+   To attribute an error body to the service it imitates, compare its
+   per-request ID across failures and against successful replies: a
+   "unique" ID that repeats means a template injected by something in the
+   path (a DLP proxy's 403s carried one request_id 63 times in 23 days).
+   Client debug timing helps: an instant error is a block, one after a long
+   wait is a held request.
 6. **Make identity tests independent of ordering.** When testing which
    identity, key or credential a client uses, read the identity the server
    reports for each case. Agent key order, caches and first-match config can
@@ -387,7 +447,24 @@ Before any "nothing found", "not found", "differs" or "exists" conclusion:
    absence.** `az account list` serves a local cache until `--refresh`, so a
    new subscription looks missing. Client-side filters (`--query
    contains(...)` over a whole directory) time out where a server-side
-   `--filter "startswith(displayName,'X')"` returns in seconds.
+   `--filter "startswith(displayName,'X')"` returns in seconds. A
+   subscription still missing after `--refresh` may be PIM-eligible but not
+   activated: read `/providers/Microsoft.Authorization/roleEligibilityScheduleInstances?$filter=asTarget()&api-version=2020-10-01`
+   at tenant root before concluding "no access" (activation is a change; ask
+   first). `az rest` checks the subscription ID in the URL against its own
+   cache and answers "Subscription not found"; use `curl` with a token from
+   `az account get-access-token` for subscriptions it hasn't cached. Allow
+   a minute after activation before reading AccessDenied as real.
+10. **A log source is evidence only if its sink exists and has recent
+   records.** "enabled=true" is configuration. Before citing a flow log,
+   diagnostic setting or analytics table as negative evidence, resolve the
+   sink's resource ID, read the newest record (`max(TimeGenerated)`), and
+   check the activity log for recurring failures by the platform identity
+   that writes it. Worked example: a hub flow log showed enabled with
+   Traffic Analytics on; its storage account had been deleted weeks earlier
+   and the table's newest row was 7 weeks old. (Workspace queries from a
+   TLS-inspected network: the ARM proxy recipe in
+   `telemetry-onboarding-assessment`.)
 
 Scripts you hand to someone else to collect evidence redact by value, not
 by key name: mask `Password=`, `Pwd=`, `AccountKey=`, `sig=` and bearer
@@ -412,7 +489,15 @@ Re-read this list against the draft. These rules are easy to follow while
 measuring and easy to drop while writing up.
 
 - For every network result: is the probe host and its network position
-  (link, VPN on or off, target routable) stated next to it?
+  (link, VPN on or off, target routable) stated next to it? Is it the host
+  the affected users actually used, and did a control rule out a proxy
+  rewriting the destination?
+- For every "nothing logged" claim: does the log's sink exist, and is its
+  newest record recent?
+- For every complaint about a delivered artifact: did you compare the copy
+  as delivered, not a rebuild?
+- For every cost answer: did you read actual cost by meter and resource
+  before quoting list prices?
 - For every "missing" or "gone" resource: was it read by ID and checked for
   access errors per principal before anyone proposed recreating it?
 - For every vendor fix you recommend: does it cover the exact ID in the
