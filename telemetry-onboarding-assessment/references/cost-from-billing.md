@@ -25,7 +25,8 @@ cost in the billing currency at the customer's effective price, grouped by
 meter. Lower-case the resource ID in the filter.
 
 ```bash
-cat > /tmp/cost-query.json <<'EOF'
+q=$(mktemp -t cost-query.XXXXXX)
+cat > "$q" <<'EOF'
 {"type":"ActualCost","timeframe":"Custom",
  "timePeriod":{"from":"<yyyy-mm-01>","to":"<yyyy-mm-dd>"},
  "dataset":{"granularity":"None",
@@ -38,7 +39,7 @@ cat > /tmp/cost-query.json <<'EOF'
 EOF
 az rest --method post \
   --url "https://management.azure.com/subscriptions/<sub-id>/providers/Microsoft.CostManagement/query?api-version=2023-11-01" \
-  --body @/tmp/cost-query.json \
+  --body "@$q" \
   --query "properties.rows" -o json
 ```
 

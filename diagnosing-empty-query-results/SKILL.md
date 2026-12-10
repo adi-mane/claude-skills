@@ -65,7 +65,8 @@ from the repo. Before reading any empty result or comparison verdict:
   instead of trusting the exit code.
 
 Shell and remote-capture failures (shell builtins, hidden stderr, intermittent
-auth over SSH) are covered in `infra-evidence-diagnosis`, section 6.
+auth over SSH) are covered in
+`infra-evidence-diagnosis/references/empty-results-and-captures.md`.
 
 ### Rung 0.5 — "The delivered file is missing rows"
 

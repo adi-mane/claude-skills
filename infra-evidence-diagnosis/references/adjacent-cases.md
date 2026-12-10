@@ -72,6 +72,10 @@ nc -vz -w 5 <target-host> 1433
 nc -vz -w 5 portquiz.net 1433      # neutral host that listens on every port
 ```
 
+portquiz.net is a third-party host. From a managed laptop, probing it on
+unusual ports can raise IDS or DLP alerts; prefer a neutral host you control
+inside the network, and say which one you used.
+
 On Windows: `Test-NetConnection <host> -Port 1433`. If both time out, the
 client's egress blocks the port; switch to a server-side path (a service-side
 export, Cloud Shell, a runner inside the network) before building anything.
