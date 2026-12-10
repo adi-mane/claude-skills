@@ -11,8 +11,8 @@ Writes step-by-step guides for readers inside one organisation from a finished
 worked example, checks every prerequisite against the live environment, and
 captures screenshots from a signed-in session without leaking people or
 secrets. Distilled from corrections made while writing internal setup guides.
-Feedback on the method goes to the observation log; if the agent didn't follow
-these rules, acknowledge it and correct the output.
+If the agent didn't follow these rules, acknowledge it and correct the
+output.
 
 ## Why this exists
 
@@ -48,7 +48,7 @@ Write these down before the first heading:
 - **Asks:** the items they will actually be asked to provide or configure.
 - **Destination:** where the guide will be published (wiki page, shared
   document, PDF). This constrains image handling, captions and length, so
-  settle it first (cross-cutting principle 2).
+  settle it first.
 
 Then hold every section to that path. Test each section: does this reader do
 or decide something here? If not, cut it.
@@ -69,7 +69,7 @@ guides or clearly branched sections. Do not blend them.
 
 A line like "you need role X", "you need permission Y" or "licence Z is
 required" usually comes from generic vendor docs. In an org-specific guide
-it is a hypothesis until checked (cross-cutting principle 1).
+it is a hypothesis until checked.
 
 For each one:
 
@@ -146,7 +146,7 @@ every later call times out until a person clicks it.
   date captured, and what was redacted.
 - That folder is the canonical copy. Images embedded in the published guide
   are copies; when a screenshot changes, update the folder first and
-  re-upload from it (cross-cutting principle 3).
+  re-upload from it.
 - Place each image next to its step, with one caption that names the step and
   the item numbers it illustrates.
 

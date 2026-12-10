@@ -57,9 +57,9 @@ it.** For every claim, ask: what produced this answer, and is that the thing
 I am asserting about? If the answer came from a cache, a default, a static
 override, or a config file, you have measured that, and nothing more.
 
-Read every environment fact from the system itself on the day you report it
-(cross-cutting principle 1). A stored note that "the forwarder is fixed" is a
-measurement with a timestamp, not a current fact.
+Read every environment fact from the system itself on the day you report it.
+A stored note that "the forwarder is fixed" is a measurement with a
+timestamp, not a current fact.
 
 **Record where the probe ran before you read a network result.** Before any
 reachability or DNS check, note the probe host and its network position:
