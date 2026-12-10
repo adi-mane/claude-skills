@@ -37,11 +37,18 @@ choices are unreadable as text. Read the state from the DOM with a
 read-only `javascript_tool` query: a selected class (`.on`, `.active`),
 `aria-pressed`, `aria-checked`, `checked`.
 
-The tool's output filter blocks results containing `=`, `&` or `?`
-("[BLOCKED: Cookie/query string data]"). Build the returned string with `:`
-and `,` separators and strip those characters before returning, e.g.
-`.replace(/[=&?]/g, ' ')`. Arrow functions or URLs inside the returned text
-trip the filter too.
+Return only the state itself: booleans, indices or option labels, never
+markup, URLs or cookie values. For example:
+
+```js
+[...document.querySelectorAll('[role=radio]')].map(e => e.getAttribute('aria-checked') === 'true')
+```
+
+The tool's output filter blocks results that look like cookie or
+query-string data ("[BLOCKED: Cookie/query string data]"). That filter is a
+safety control: don't rewrite or strip characters to get a result past it.
+If a label you need trips it, return the option's index instead and read the
+label from the page text.
 
 ## File uploads
 
