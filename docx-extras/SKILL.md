@@ -61,7 +61,11 @@ def split_run_tracked(run, t_el, start, end, new_text, author, date, rid):
     pieces.append(suffix)
     parent = run.getparent(); pos = parent.index(run)
     parent.remove(run)
-    for k, p in enumerate(p for p in pieces if len(p) > (0 if rpr is None else 1)):
+    # Drop prefix/suffix runs left holding only rPr. Never test <w:del>/<w:ins>
+    # this way: a wrapper always has exactly one child, its run.
+    empty = 0 if rpr is None else 1
+    keep = [p for p in pieces if p.tag != q("r") or len(p) > empty]
+    for k, p in enumerate(keep):
         parent.insert(pos + k, p)
 ```
 
